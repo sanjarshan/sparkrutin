@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface": "#f9f9f8", "primary": "#496251", "outline": "#737973",
+              "error": "#ba1a1a", "dark-bg": "#111316", "dark-surface": "#1a1c1f"
+            },
+            fontFamily: { sans: ["Manrope", "sans-serif"] }
+          },
+        },
+      }
+    </script>
+    <style>
+        :root { --safe-top: env(safe-area-inset-top); }
+        html, body { height: 100%; background-color: #f9f9f8; margin: 0; padding: 0; overflow-x: hidden; transition: background 0.4s ease; }
+        .dark, .dark body { background-color: #111316 !important; color: #e2e2e6 !important; }
+
+        header { padding-top: calc(1.5rem + var(--safe-top)); background: rgba(249, 249, 248, 0.85); backdrop-filter: blur(20px); }
+        .dark header { background: rgba(17, 19, 22, 0.85); }
+
+        #focus-pill {
+            background: #496251; color: white; padding: 4px 14px; border-radius: 999px;
+            font-size: 10px; font-weight: 800; display: none; align-items: center; gap: 8px;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn { from { transform: translateY(-10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .dark #focus-pill { background: #accec5; color: #163630; }
+
+        .glass-card { backdrop-filter: blur(24px); border: 1px solid rgba(115, 121, 115, 0.1); }
+        .urgent-card { position: relative; background: white; border-radius: 1.5rem; overflow: hidden; border: 1px solid rgba(186, 26, 26, 0.1); }
+        .urgent-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: #ba1a1a; }
+        .dark .urgent-card { background: #1a1c1f; border-color: rgba(255, 180, 171, 0.05); }
+
+        .cat-btn { color: #111316; }
+        .dark .cat-btn { color: #e2e2e6; }
+        .cat-btn-active { border-color: #496251 !important; background-color: rgba(73, 98, 81, 0.1) !important; color: #496251 !important; }
+        .dark .cat-btn-active { border-color: #accec5 !important; background-color: rgba(172, 206, 197, 0.1) !important; color: #accec5 !important; }
+
+        input[type="range"] { appearance: none; -webkit-appearance: none; background: transparent; width: 100%; outline: none; }
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none; -webkit-appearance: none; height: 24px; width: 24px; border-radius: 50%; background: #ffffff; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2); margin-top: -9px; cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.2); border-radius: 99px; cursor: pointer; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+
+    <header class="fixed top-0 w-full z-[500] px-6 pb-4 border-b border-outline/5 flex justify-between items-start">
+        <div class="flex flex-col gap-1">
+            <h1 class="text-xl font-extrabold tracking-tight cursor-pointer active:opacity-50 flex items-center gap-2" onclick="editName()">Hello, <span id="user-display">Student</span> <span class="material-symbols-outlined text-[14px] opacity-30">edit</span></h1>
+            <div id="streak-box" class="text-[9px] uppercase tracking-widest opacity-40 font-black">🔥 0 Day Streak</div>
+            <div id="focus-pill">
+                <span class="flex h-2 w-2 relative">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                </span>
+                <span id="pill-time">25:00</span>
+            </div>
+        </div>
+        <div class="flex gap-2">
+            <button onclick="toggleTimerView()" class="p-3 bg-primary/10 dark:bg-white/10 rounded-full text-primary dark:text-white active:scale-90 transition-all"><span class="material-symbols-outlined">timer</span></button>
+            <button onclick="toggleTheme()" class="p-3 bg-primary/10 dark:bg-white/10 rounded-full text-primary dark:text-white active:scale-90 transition-all"><span id="theme-icon" class="material-symbols-outlined">light_mode</span></button>
+        </div>
+    </header>
+
+    <main class="pt-36 px-6 max-w-2xl mx-auto flex flex-col gap-8 pb-40">
+        <section class="glass-card rounded-[3rem] p-10 flex flex-col items-center justify-center min-h-[240px] relative overflow-hidden">
+            <div id="tree-box" class="transition-transform duration-700 scale-100"><span id="tree-icon" class="text-8xl block">🌱</span></div>
+            <div class="mt-6 px-4 py-1.5 bg-primary/10 rounded-full text-[10px] font-black text-primary tracking-widest uppercase">
+                <span id="path-text">Novice</span> • Level <span id="level-val">1</span>
+            </div>
+            
+            <div id="timer-overlay" class="absolute inset-0 bg-primary/95 dark:bg-[#2a3830]/95 backdrop-blur-md rounded-[3rem] hidden flex-col items-center justify-center p-6 text-white z-50">
+                <button onclick="toggleTimerView()" class="absolute top-6 right-6 opacity-50 hover:opacity-100 transition-opacity"><span class="material-symbols-outlined">close</span></button>
+                
+                <span id="timer-display" class="font-mono text-5xl font-bold mb-4 mt-4">25:00</span>
+                
+                <div id="slider-container" class="w-full px-6 mb-6 transition-opacity">
+                    <input type="range" id="time-slider" min="5" max="120" step="5" value="25" class="w-full" oninput="updateFromSlider()">
+                    <div class="text-center text-[10px] font-bold mt-2 opacity-50"><span id="slider-val-text">25</span> MINUTES</div>
+                </div>
+
+                <div class="flex flex-row w-full gap-3 px-2">
+                    <button id="timer-btn" onclick="toggleTimer()" class="flex-1 bg-white text-primary py-3 rounded-xl font-bold shadow-xl active:scale-95 transition-all uppercase text-xs">Start</button>
+                    <button onclick="resetTimer()" class="flex-1 bg-white/10 py-3 rounded-xl font-bold active:scale-95 transition-all uppercase text-xs tracking-widest border border-white/20">Reset</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-2 gap-4">
+            <div class="glass-card p-6 rounded-[2rem] text-center border-none bg-primary/5 dark:bg-white/5"><span class="text-[9px] uppercase font-black opacity-40">Sparks</span><h3 id="spark-val" class="text-2xl font-light text-primary dark:text-white">0</h3></div>
+            <div class="glass-card p-6 rounded-[2rem] text-center border-none bg-primary/5 dark:bg-white/5"><span class="text-[9px] uppercase font-black opacity-40">Growth</span><h3 id="growth-pct" class="text-2xl font-light text-primary dark:text-white">0%</h3></div>
+        </section>
+
+        <nav class="flex gap-2 no-scrollbar overflow-x-auto pb-2">
+            <button onclick="setFilter('All')" class="filter-tab px-6 py-2 bg-primary text-white rounded-full text-xs font-bold shadow-lg">All</button>
+            <button onclick="setFilter('Urgent')" class="filter-tab px-6 py-2 bg-white dark:bg-dark-surface text-outline rounded-full text-xs font-bold border border-outline/10">⚠️ Urgent</button>
+        </nav>
+
+        <div id="task-list" class="flex flex-col gap-4"></div>
+    </main>
+
+    <button onclick="openModal('add-modal')" class="fixed bottom-8 left-1/2 -translate-x-1/2 w-16 h-16 bg-primary dark:bg-[#accec5] dark:text-[#163630] text-white rounded-full flex items-center justify-center shadow-2xl active:scale-90 transition-all z-[800]">
+        <span class="material-symbols-outlined text-4xl">add</span>
+    </button>
+
+    <div id="name-modal" class="fixed inset-0 z-[1600] bg-black/60 backdrop-blur-2xl hidden items-center justify-center p-6">
+        <div class="bg-surface dark:bg-dark-bg w-full max-w-sm rounded-[3rem] p-10 shadow-2xl">
+            <h2 class="text-xl font-bold mb-6 text-primary dark:text-white">Your Identity</h2>
+            <input type="text" id="name-input-field" class="w-full bg-primary/5 dark:bg-white/5 border-none rounded-2xl p-5 mb-8 outline-none text-on-surface dark:text-white focus:ring-2 focus:ring-primary" placeholder="Enter name...">
+            <button onclick="confirmNameChange()" class="w-full bg-primary text-white py-5 rounded-2xl font-bold shadow-xl">Confirm</button>
+            <button onclick="closeModal('name-modal')" class="w-full mt-4 text-[10px] uppercase font-black opacity-30 text-center dark:text-white">Cancel</button>
+        </div>
+    </div>
+
+    <div id="add-modal" class="fixed inset-0 z-[1500] bg-black/60 backdrop-blur-2xl hidden items-center justify-center p-6">
+        <div class="bg-surface dark:bg-dark-bg w-full max-w-sm rounded-[3rem] p-10 shadow-2xl">
+            <h2 class="text-xl font-bold mb-8 text-primary dark:text-white">New Quest</h2>
+            <input type="text" id="task-input-field" class="w-full bg-primary/5 dark:bg-white/5 border-none rounded-2xl p-5 mb-6 outline-none text-on-surface dark:text-white focus:ring-2 focus:ring-primary" placeholder="Quest title...">
+            
+            <div class="flex gap-2 mb-6">
+                <button onclick="selectCategory('Habit', this)" class="cat-btn flex-1 py-3 bg-primary/5 dark:bg-white/5 rounded-xl text-[9px] font-black border-2 border-transparent transition-all cat-btn-active">HABIT</button>
+                <button onclick="selectCategory('Tech', this)" class="cat-btn flex-1 py-3 bg-primary/5 dark:bg-white/5 rounded-xl text-[9px] font-black border-2 border-transparent transition-all">TECH</button>
+            </div>
+
+            <label class="flex items-center gap-4 mb-8 cursor-pointer">
+                <input type="checkbox" id="urgent-toggle" class="w-5 h-5 rounded border-outline/20 text-error focus:ring-error">
+                <span class="text-xs font-black text-error uppercase tracking-widest">Mark Urgent</span>
+            </label>
+
+            <button onclick="confirmAddTask()" class="w-full bg-primary text-white py-5 rounded-2xl font-bold shadow-xl">Plant Quest</button>
+            <button onclick="closeModal('add-modal')" class="w-full mt-4 text-[10px] uppercase font-black opacity-30 text-center dark:text-white">Discard</button>
+        </div>
+    </div>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('SparkZen_V31')) || { name: "Student", sparks: 0, tasks: [], theme: 'light', onboarded: false };
+        let timerSeconds = 1500;
+        let expectedEndTime = null; 
+        let timerInterval = null;
+        let currentFilter = 'All';
+        let selectedCategory = 'Habit';
+
+        function save() { localStorage.setItem('SparkZen_V31', JSON.stringify(db)); render(); }
+
+        // --- REQUEST NATIVE PERMISSIONS ON LOAD ---
+        async function requestAndroidPermissions() {
+            if (typeof Capacitor !== 'undefined' && Capacitor.isNativePlatform()) {
+                if (Capacitor.Plugins.LocalNotifications) {
+                    await Capacitor.Plugins.LocalNotifications.requestPermissions();
+                }
+                if (Capacitor.Plugins.ForegroundService) {
+                    await Capacitor.Plugins.ForegroundService.requestPermissions();
+                }
+            }
+        }
+        requestAndroidPermissions();
+
+        // --- NATIVE STICKY NOTIFICATION (FIXED ICON PATH) ---
+        async function startStickyNotification(timeStr) {
+            if (typeof Capacitor !== 'undefined' && Capacitor.isNativePlatform() && Capacitor.Plugins.ForegroundService) {
+                try {
+                    await Capacitor.Plugins.ForegroundService.startForegroundService({
+                        id: 1,
+                        title: "Focus Session Active",
+                        body: `Time Remaining: ${timeStr}`,
+                        smallIcon: "ic_stat_spa" // FIXED: Removed 'res://' which was causing the service crash
+                    });
+                } catch(e) { console.error(e); }
+            }
+        }
+
+        async function updateStickyNotification(timeStr) {
+            if (typeof Capacitor !== 'undefined' && Capacitor.isNativePlatform() && Capacitor.Plugins.ForegroundService) {
+                try {
+                    await Capacitor.Plugins.ForegroundService.updateForegroundService({
+                        id: 1,
+                        title: "Focus Session Active",
+                        body: `Time Remaining: ${timeStr}`,
+                        smallIcon: "ic_stat_spa"
+                    });
+                } catch(e) { console.error(e); }
+            }
+        }
+
+        async function stopStickyNotification() {
+            if (typeof Capacitor !== 'undefined' && Capacitor.isNativePlatform() && Capacitor.Plugins.ForegroundService) {
+                try { await Capacitor.Plugins.ForegroundService.stopForegroundService(); } catch(e) {}
+            }
+        }
+
+        // --- PERFECT SYNC TIMER ENGINE ---
+        function updateFromSlider() {
+            if(timerInterval) return; 
+            const val = document.getElementById('time-slider').value;
+            timerSeconds = val * 60;
+            document.getElementById('slider-val-text').innerText = val;
+            updateUI(timerSeconds);
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('timer-btn');
+            const pill = document.getElementById('focus-pill');
+            const streak = document.getElementById('streak-box');
+            const slider = document.getElementById('slider-container');
+
+            if (timerInterval) {
+                // PAUSE
+                clearInterval(timerInterval); timerInterval = null; expectedEndTime = null;
+                btn.innerText = "Resume";
+                pill.style.display = "none"; streak.style.display = "block";
+                slider.style.opacity = "1"; slider.style.pointerEvents = "auto";
+                stopStickyNotification(); 
+            } else {
+                // START
+                btn.innerText = "Pause";
+                pill.style.display = "flex"; streak.style.display = "none";
+                slider.style.opacity = "0.2"; slider.style.pointerEvents = "none"; 
+                
+                // Track real-world time to ignore Android freezing the WebView
+                expectedEndTime = Date.now() + (timerSeconds * 1000);
+                startStickyNotification(formatTime(timerSeconds)); 
+                
+                timerInterval = setInterval(() => {
+                    // Instantly sync math based on actual clock time
+                    timerSeconds = Math.round((expectedEndTime - Date.now()) / 1000);
+
+                    if (timerSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        timerSeconds = 0;
+                        updateUI(0);
+                        stopStickyNotification();
+                        alert("Great focus! +50 Sparks.");
+                        db.sparks += 50; resetTimer();
+                        return;
+                    }
+
+                    updateUI(timerSeconds);
+                    
+                    // Push to Taskbar safely every 2 seconds to balance UI updates and battery limits
+                    if (timerSeconds % 2 === 0) updateStickyNotification(formatTime(timerSeconds));
+
+                }, 1000);
+            }
+        }
+
+        function updateUI(sec) {
+            const t = formatTime(sec);
+            document.getElementById('timer-display').innerText = t;
+            document.getElementById('pill-time').innerText = t;
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval); timerInterval = null; expectedEndTime = null;
+            document.getElementById('time-slider').value = 25; updateFromSlider(); 
+            document.getElementById('timer-btn').innerText = "Start";
+            document.getElementById('focus-pill').style.display = "none";
+            document.getElementById('streak-box').style.display = "block";
+            const slider = document.getElementById('slider-container');
+            slider.style.opacity = "1"; slider.style.pointerEvents = "auto";
+            stopStickyNotification(); save();
+        }
+
+        function formatTime(sec) { let m = Math.floor(sec / 60); let s = sec % 60; return `${m}:${s < 10 ? '0' : ''}${s}`; }
+
+        // --- UI LOGIC ---
+        function editName() { document.getElementById('name-input-field').value = db.name; openModal('name-modal'); }
+        function confirmNameChange() {
+            const input = document.getElementById('name-input-field');
+            if(input.value.trim() !== "") { db.name = input.value.trim(); save(); }
+            closeModal('name-modal');
+        }
+
+        function toggleTheme() { db.theme = (db.theme === 'light' ? 'dark' : 'light'); save(); }
+        function toggleTimerView() { document.getElementById('timer-overlay').classList.toggle('hidden'); document.getElementById('timer-overlay').classList.toggle('flex'); }
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); document.getElementById(id).classList.add('flex'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); document.getElementById(id).classList.remove('flex'); }
+        function selectCategory(cat, el) { document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('cat-btn-active')); el.classList.add('cat-btn-active'); selectedCategory = cat; }
+        
+        function confirmAddTask() {
+            const i = document.getElementById('task-input-field'); const u = document.getElementById('urgent-toggle'); 
+            if(!i.value.trim()) return;
+            db.tasks.push({ id: Date.now(), title: i.value.trim(), cat: selectedCategory, urgent: u.checked });
+            i.value = ""; u.checked = false; closeModal('add-modal'); save();
+        }
+        function setFilter(f) { currentFilter = f; render(); }
+
+        function render() {
+            document.documentElement.className = db.theme;
+            document.getElementById('theme-icon').innerText = db.theme === 'light' ? 'dark_mode' : 'light_mode';
+            document.getElementById('user-display').innerText = db.name;
+            document.getElementById('spark-val').innerText = db.sparks;
+            const lvl = Math.floor(db.sparks / 200) + 1; document.getElementById('level-val').innerText = lvl;
+            document.getElementById('growth-pct').innerText = `${Math.floor((db.sparks % 200) / 2)}%`;
+            const stages = ["🌱", "🌿", "🪴", "🌳", "🌲", "👑"];
+            document.getElementById('tree-icon').innerText = stages[Math.min(lvl-1, 5)];
+            document.getElementById('tree-box').style.transform = `scale(${1 + ((db.sparks % 200) / 200)})`;
+
+            document.querySelectorAll('.filter-tab').forEach(t => {
+                const active = t.innerText.includes(currentFilter) || (currentFilter === 'All' && t.innerText === 'All');
+                t.className = `filter-tab px-6 py-2 rounded-full text-xs font-bold transition-all ${active ? 'bg-primary text-white shadow-lg' : 'bg-white dark:bg-dark-surface text-outline border border-outline/10'}`;
+            });
+
+            const list = document.getElementById('task-list');
+            let filtered = db.tasks.filter(t => currentFilter === 'All' || (currentFilter === 'Urgent' && t.urgent));
+            list.innerHTML = filtered.map(t => `
+                <div class="${t.urgent ? 'urgent-card' : 'bg-surface-low dark:bg-dark-surface'} p-6 rounded-[1.5rem] shadow-sm flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-5">
+                        <button onclick="db.sparks += 25; db.tasks = db.tasks.filter(tk => tk.id !== ${t.id}); save();" class="w-8 h-8 rounded-full border-2 ${t.urgent ? 'border-error/40' : 'border-primary/20'} flex items-center justify-center hover:bg-primary/10 transition-all"><div class="w-4 h-4 rounded-full bg-primary opacity-20"></div></button>
+                        <div><h4 class="text-base font-bold dark:text-white">${t.title}</h4><span class="text-[9px] uppercase font-black opacity-30 tracking-widest dark:text-white">${t.cat}</span></div>
+                    </div>
+                    <button onclick="db.tasks = db.tasks.filter(tk => tk.id !== ${t.id}); save();" class="opacity-10 hover:opacity-100 p-2 dark:text-white"><span class="material-symbols-outlined text-sm">close</span></button>
+                </div>
+            `).join('');
+        }
+        render();
+    </script>
+</body>
+</html>
